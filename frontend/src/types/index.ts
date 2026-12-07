@@ -1,289 +1,286 @@
-/* eslint-disable no-unused-vars */
-import type { Dayjs } from "dayjs";
-import type { INSTANCE_STATUS_CODE, ScheduleCreateType } from "./const";
-
-export type JsonData = IJsonData;
-export type MapData<T> = IMapData<T>;
-export type LayoutCardParams = ILayoutCardParams;
-export type LayoutCard = ILayoutCard;
-
-export interface LayoutWithRouter {
-  page: string;
-  items: LayoutCard[];
+export enum ROLE {
+  GUEST = 0,
+  USER = 1,
+  ADMIN = 10
 }
 
-export enum NEW_CARD_TYPE {
-  COMMON = "COMMON",
-  INSTANCE = "INSTANCE",
-  DATA = "DATA",
-  USER = "USER",
-  OTHER = "OTHER"
+export enum INSTANCE_STATUS {
+  BUSY = -1,
+  STOPPED = 0,
+  STOPPING = 1,
+  STARTING = 2,
+  RUNNING = 3
 }
 
-// Data-plane mode values. Mirrors `DataPlaneMode` in
-// `panel/src/app/entity/setting.ts`; the contract between the two is the
-// string wire format (`"direct"` / `"proxy"`), not a shared TS symbol.
-export enum DataPlaneMode {
-  Direct = "direct",
-  Proxy = "proxy"
+export interface PanelSettings {
+  canFileManager: boolean;
+  allowUsePreset: boolean;
+  businessMode: boolean;
+  businessId?: string;
+  allowChangeCmd: boolean;
+  panelId?: string;
+  ssoEnabled?: boolean;
+  ssoOnlyMode?: boolean;
+  ssoAutoRedirect?: boolean;
+  ssoProviderName?: string;
+  ssoProviderIcon?: string;
+  [key: string]: any;
 }
 
-export interface InstanceRuntimeInfo {
-  mcPingOnline: boolean;
-  currentPlayers: number;
-  maxPlayers: number;
-  version: string;
-  fileLock: number;
-  playersChart: { value: string }[];
-  openFrpStatus: boolean;
-  latency: number;
-  cpuUsage?: number;
-  memoryUsagePercent?: number;
-  rxBytes?: number;
-  txBytes?: number;
-  rxRate?: number;
-  txRate?: number;
-  networkInterfaces?: string[];
-  networkStatsSource?: "docker";
-  readBytes?: number;
-  writeBytes?: number;
-  memoryUsage?: number;
-  memoryLimit?: number;
-  storageUsage?: number;
-  storageLimit?: number;
-  allocatedPorts?: {
-    host: string;
-    container: number;
-    protocol: string;
-  }[];
+export interface PanelStatus {
+  isInstall: boolean;
+  language: string;
+  versionChange?: boolean;
+  settings: PanelSettings;
+}
+
+export interface UserInstanceRef {
+  instanceUuid: string;
+  daemonId: string;
+  nickname?: string;
+  status?: number;
+  hostIp?: string;
+  hostPort?: number;
+  config?: Record<string, any>;
+}
+
+export interface LoginUserInfo {
+  uuid: string;
+  userName: string;
+  loginTime: string;
+  registerTime: string;
+  instances: UserInstanceRef[];
+  permission: number;
+  apiKey: string;
+  isInit: boolean;
+  secret: string;
+  open2FA: boolean;
+  token: string;
+  ssoBound?: boolean;
+  ssoSub?: string;
+}
+
+export interface InstanceConfig {
+  nickname: string;
+  startCommand: string;
+  stopCommand: string;
+  cwd: string;
+  ie: string;
+  oe: string;
+  createDatetime: number;
+  lastDatetime: number;
+  type: string;
+  tag: string[];
+  endTime: number;
+  fileCode: string;
+  processType: "general" | "docker";
+  updateCommand: string;
+  crlf: number;
+  category: number;
+  enableRcon?: boolean;
+  rconPassword?: string;
+  rconPort?: number;
+  rconIp?: string;
+  actionCommandList?: Array<{ name: string; command: string }>;
+  terminalOption: {
+    haveColor: boolean;
+    pty: boolean;
+    ptyWindowCol: number;
+    ptyWindowRow: number;
+  };
+  eventTask: {
+    autoStart: boolean;
+    autoRestart: boolean;
+    autoRestartMaxTimes?: number;
+    ignore: boolean;
+  };
+  docker: {
+    containerName: string;
+    image: string;
+    ports: string[];
+    extraVolumes: string[];
+    memory: number;
+    memorySwap?: number;
+    memorySwappiness?: number;
+    networkMode: string;
+    networkAliases: string[];
+    cpusetCpus: string;
+    cpuUsage: number;
+    maxSpace: number;
+    io: number;
+    network: number;
+    workingDir: string;
+    env: string[];
+    changeWorkdir?: boolean;
+    gpuEnabled?: boolean;
+    gpuCount?: number;
+    gpuDeviceIds?: string[];
+    gpuDriver?: string;
+  };
+  pingConfig: {
+    ip: string;
+    port: number;
+    type: number;
+  };
+  extraServiceConfig?: {
+    openFrpTunnelId?: string;
+    openFrpToken?: string;
+    isOpenFrp?: boolean;
+  };
 }
 
 export interface InstanceDetail {
   instanceUuid: string;
   started: number;
   autoRestarted: number;
-  status: INSTANCE_STATUS_CODE;
-  info: InstanceRuntimeInfo;
-  config: IGlobalInstanceConfig;
-  watcher?: number;
+  status: number;
+  info: {
+    currentPlayers: number;
+    maxPlayers: number;
+    version: string;
+    fileLock: number;
+    playersChart: Array<{ value: string }>;
+    openFrpStatus: boolean;
+    latency: number;
+    cpuUsage?: number;
+    memoryUsage?: number;
+    memoryLimit?: number;
+    memoryUsagePercent?: number;
+    rxBytes?: number;
+    txBytes?: number;
+    rxRate?: number;
+    txRate?: number;
+    readBytes?: number;
+    writeBytes?: number;
+    readRate?: number;
+    writeRate?: number;
+    storageUsage?: number;
+    storageLimit?: number;
+    allocatedPorts?: Array<{ host: number; container: number; protocol: string }>;
+  };
+  config: InstanceConfig;
+  space?: number;
+  processInfo?: {
+    cpu: number;
+    memory: number;
+    ppid: number;
+    pid: number;
+    ctime: number;
+    elapsed: number;
+    timestamp: number;
+  };
 }
 
 export interface NodeStatus {
-  available: boolean;
+  uuid: string;
   ip: string;
   port: number;
+  prefix: string;
+  available: boolean;
   remarks: string;
-  uuid: string;
+  version?: string;
+  remoteMappings?: Array<{
+    from: { addr: string; prefix: string };
+    to: { addr: string; prefix: string };
+  }>;
+  instance?: {
+    running: number;
+    total: number;
+  };
+  system?: {
+    type: string;
+    hostname: string;
+    platform: string;
+    release: string;
+    uptime: number;
+    cwd: string;
+    loadavg: number[];
+    freemem: number;
+    cpuUsage: number;
+    memUsage: number;
+    totalmem: number;
+    processCpu: number;
+    processMem: number;
+  };
+  cpuMemChart?: Array<{ cpu: number; mem: number }>;
 }
 
-export interface Settings {
-  httpPort: number;
-  httpIp: any;
-  reverseProxyMode: boolean;
-  reverseProxyHeader: string;
-  dataPort: number;
-  forwardType: number;
-  dataPlane: DataPlaneMode;
-  crossDomain: boolean;
-  gzip: boolean;
-  maxCompress: number;
-  maxDownload: number;
-  zipType: number;
-  totpDriftToleranceSteps: number;
-  loginCheckIp: boolean;
-  loginInfo: string;
-  canFileManager: boolean;
-  language: string;
-  presetPackAddr: string;
-  redisUrl: string;
-  allowUsePreset: boolean;
-  businessMode: boolean;
-  businessId: string;
-  allowChangeCmd: boolean;
-  enableApiKey: boolean | "ONLY_ADMIN";
-  registerCode: string;
-  panelId: string;
-  ssoEnabled: boolean;
-  ssoOnlyMode: boolean;
-  ssoAutoRedirect: boolean;
-  ssoProviderName: string;
-  ssoIconUrl: string;
-  ssoIssuer: string;
-  ssoClientId: string;
-  ssoClientSecret: string;
-  ssoTokenAuthMethod: string;
-  ssoCallbackUrl: string;
-  operationLogEnabled: boolean;
-  operationLogMaxLinesPerFile: number;
-  operationLogKeepDays: number;
-  operationLogMaxTotalLines: number;
-  operationLogRecordLogin: boolean;
-  operationLogRecordInstance: boolean;
-  operationLogRecordFile: boolean;
-  operationLogRecordUser: boolean;
-  operationLogRecordSystem: boolean;
-  // Auto update (panel self-update)
-  updateSourceUrl: string;
-  // Backup update source: tried when the primary source cannot be fetched
-  updateSourceUrlFallback: string;
+export interface OverviewData {
+  version: string;
+  specifiedDaemonVersion: string;
+  process: {
+    cpu: number;
+    memory: number;
+    cwd: string;
+  };
+  record: {
+    logined: number;
+    illegalAccess: number;
+    banips: number;
+    loginFailed: number;
+  };
+  system: {
+    user: { uid: number; gid: number; username: string };
+    time: number;
+    totalmem: number;
+    freemem: number;
+    type: string;
+    version: string;
+    node: string;
+    hostname: string;
+    loadavg: number[];
+    platform: string;
+    release: string;
+    uptime: number;
+    cpu: number;
+  };
+  chart: {
+    system: Array<{ cpu: number; mem: number }>;
+    request: Array<{ value: number; totalInstance: number; runningInstance: number }>;
+  };
+  remoteCount: {
+    available: number;
+    total: number;
+  };
+  remote: NodeStatus[];
 }
 
-export interface ImageInfo {
-  Containers: number;
-  Created: number;
-  Id: string;
-  Labels: null;
-  ParentId: string;
-  RepoDigests: string[];
-  RepoTags: string[];
-  SharedSize: number;
-  Size: number;
-  VirtualSize: number;
+export interface FileItem {
+  name: string;
+  size: number;
+  time: string;
+  mode: number;
+  type: number; // 0 = dir, 1 = file
 }
 
-export interface DockerNetworkModes {
-  Name: string;
-  Id: string;
-  Created: string;
-  Scope: string;
-  Driver: string;
-  EnableIPv6: boolean;
-  IPAM: {
-    Driver: string;
-    Options: null;
-    Config: [
-      {
-        Subnet: string;
-        Gateway: string;
-      }
-    ];
-  };
-  Internal: boolean;
-  Attachable: boolean;
-  Ingress: boolean;
-  ConfigFrom: {
-    Network: string;
-    [propName: string]: unknown;
-  };
-  ConfigOnly: boolean;
-  Containers: {
-    [propName: string]: unknown;
-  };
-  Options: {
-    [propName: string]: unknown;
-  };
-  Labels: {
-    [propName: string]: unknown;
-  };
-}
-
-export interface ContainerInfo {
-  Id: string;
-  Names: string[];
-  Image: string;
-  ImageID: string;
-  Command: string;
-  Created: number;
-  Ports: {
-    IP: string;
-    PrivatePort: number;
-    PublicPort: number;
-    Type: string;
-  }[];
-  Labels: {
-    [propName: string]: unknown;
-  };
-  State: string;
-  Status: string;
-  HostConfig: {
-    NetworkMode: string;
-    [propName: string]: unknown;
-  };
-  NetworkSettings: {
-    Networks: {
-      bridge: {
-        IPAMConfig: null;
-        Links: null;
-        Aliases: null;
-        NetworkID: string;
-        EndpointID: string;
-        Gateway: string;
-        IPAddress: string;
-        IPPrefixLen: number;
-        IPv6Gateway: string;
-        GlobalIPv6Address: string;
-        GlobalIPv6PrefixLen: number;
-        MacAddress: string;
-        DriverOpts: null;
-        [propName: string]: unknown;
-      };
-      [propName: string]: unknown;
-    };
-  };
-  Mounts: [
-    {
-      Type: string;
-      Source: string;
-      Destination: string;
-      Mode: string;
-      RW: true;
-      Propagation: string;
-    }
-  ];
-}
-
-export type QuickStartTemplate = IQuickStartTemplate;
-export type QuickStartPackages = IQuickStartPackages;
-
-export interface LabelValueOption {
-  label: string;
-  value: string;
-}
-
-export interface MountComponent<T = any> {
-  destroyComponent(delay?: number): void;
-  emitResult(data?: T): void;
-}
-
-export interface Schedule {
+export interface ScheduleTask {
   instanceUuid: string;
   name: string;
-  count: number | string;
+  count: number;
   time: string;
-  actions: ScheduleAction[];
-  type: number;
-}
-
-export interface ScheduleAction {
-  type: string;
+  action: string;
   payload: string;
+  type: number; // 1 = interval, 2 = cron, 3 = once
 }
 
-export interface NewScheduleTask {
-  name: string;
-  count: number | string;
+export interface OperationLogItem {
+  type: string;
   time: string;
-  type: ScheduleCreateType;
+  operator_ip?: string;
+  operator_name?: string;
+  daemon_id?: string;
+  instance_id?: string;
+  instance_name?: string;
+  target_user_name?: string;
+  [key: string]: any;
 }
 
-export interface ScheduleTaskForm extends NewScheduleTask {
-  weekend: number[];
-  cycle: string[];
-  actions: ScheduleAction[];
-  objTime: Dayjs;
-}
-
-export interface PanelStatus {
-  isInstall: boolean;
-  language: string;
-  settings: {
-    businessMode: boolean;
-    businessId: string;
-    // Only returned for logged-in users
-    canFileManager?: boolean;
-    allowUsePreset?: boolean;
-    allowChangeCmd?: boolean;
-    panelId?: string;
-    ssoEnabled?: boolean;
-  };
+export interface StreamChannelResult {
+  password: string;
+  addr: string;
+  prefix: string;
+  remoteMappings?: Array<{
+    from: { addr: string; prefix: string };
+    to: { addr: string; prefix: string };
+  }>;
 }

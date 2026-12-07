@@ -1,25 +1,21 @@
-import { fileURLToPath, URL } from "node:url";
-import vue from "@vitejs/plugin-vue";
-import Components from "unplugin-vue-components/vite";
-import { AntDesignVueResolver } from "unplugin-vue-components/resolvers";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
 export default defineConfig({
-  plugins: [
-    vue(),
-    Components({
-      dts: false,
-      resolvers: [AntDesignVueResolver({ importStyle: false })]
-    })
-  ],
-  test: {
-    include: ["src/**/*.test.ts"],
-    environment: "node"
-  },
+  plugins: [react()],
   resolve: {
     alias: {
-      "@": fileURLToPath(new URL("./src", import.meta.url)),
-      "@languages": fileURLToPath(new URL("../languages", import.meta.url))
+      "@": path.resolve(__dirname, "./src"),
+      "@languages": path.resolve(__dirname, "../languages")
     }
+  },
+  test: {
+    environment: "jsdom",
+    include: ["src/**/*.test.ts", "src/**/*.test.tsx"],
+    globals: true
   }
 });
