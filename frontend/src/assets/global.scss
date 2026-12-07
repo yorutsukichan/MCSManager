@@ -6,53 +6,115 @@ html {
   margin: 0;
   padding: 0;
   overflow: hidden;
-  background-color: var(--background-color);
-  font-family:
-    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif,
-    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  background-color: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-ui-sans);
+  font-weight: var(--wt-text);
+  line-height: 1.6;
+  -webkit-tap-highlight-color: transparent;
+}
+
+code,
+kbd,
+pre {
+  font-family: var(--font-ui-mono);
+}
+
+/* DESIGN.md §8.1 — Global focus suppression; keyboard feedback is --field-strong fill */
+*:focus,
+*:focus-visible {
+  outline: none !important;
+}
+
+/* DESIGN.md §8.3 — Selection tint */
+::selection {
+  background-color: var(--ink-selection);
+}
+
+/* DESIGN.md §8.2 — Touch press feedback on coarse pointers only */
+@media (pointer: coarse) {
+  button,
+  a,
+  [role="button"],
+  [role="tab"],
+  label[for],
+  summary {
+    transition:
+      transform var(--motion-state),
+      opacity var(--motion-state),
+      background-color var(--motion-state),
+      color var(--motion-state),
+      border-color var(--motion-state);
+  }
+
+  button:not(:disabled):active,
+  a:active,
+  [role="button"]:active,
+  [role="tab"]:active,
+  label[for]:active,
+  summary:active {
+    transform: scale(0.97);
+    opacity: 0.82;
+  }
+}
+
+/* DESIGN.md §7 — Reduced motion safety net (0.01ms so animationend still fires) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 .global-text-color {
-  color: var(--text-color) !important;
+  color: var(--ink) !important;
 }
 
 .global-bg-color {
-  background-color: var(--background-color) !important;
+  background-color: var(--canvas) !important;
 }
 
 .global-layout-card-dragover {
-  opacity: 0.5;
-  border: 1px solid var(--drag-background-color);
-  transform: scale(1.02);
+  opacity: 0.85;
+  border: 2px dashed var(--ink);
+  background-color: var(--ink-active-8);
 }
 
 .global-placeholder-card-dragover {
-  opacity: 0.5;
-  border: 1px dashed #5f5f5f;
-  transform: scale(1.02);
-  border-radius: 6px;
-  background-color: var(--drag-background-color);
+  opacity: 0.85;
+  border: 2px dashed var(--ink);
+  border-radius: var(--radius-sm);
+  background-color: var(--ink-active-8);
 }
 
 .global-drag-animation {
-  transition: all 0.4s ease;
+  transition:
+    transform var(--motion-presence),
+    opacity var(--motion-presence);
 }
 
+/* DESIGN.md §6.2 — Shadow-free by default; hierarchy via ink ladder + 1px hairlines */
 .global-card-container-shadow {
-  border-radius: 6px;
-  box-shadow: 0 1px 2px 1px var(--card-shadow-color);
-  transition: box-shadow 0.4s ease-in-out;
+  border-radius: var(--radius-md);
+  box-shadow: none;
+  transition:
+    background-color var(--motion-state),
+    border-color var(--motion-state);
 
   &:hover {
-    box-shadow:
-      0 4px 8px 0 var(--card-shadow-extend-color),
-      0 1px 2px 1px var(--card-shadow-extend-color);
+    box-shadow: none;
   }
 }
 
 .global-action-float-enter-active,
 .global-action-float-leave-active {
-  transition: all 0.4s ease;
+  transition:
+    opacity var(--motion-presence),
+    transform var(--motion-presence);
   opacity: 1 !important;
   transform: scale(1);
   position: absolute;
@@ -61,7 +123,7 @@ html {
 .global-action-float-enter-from,
 .global-action-float-leave-to {
   opacity: 0 !important;
-  transform: scale(0.96);
+  transform: scale(0.98);
   position: absolute;
 }
 
@@ -110,13 +172,13 @@ html {
   }
 }
 
-// For markdown
+/* Markdown content */
 .global-markdown-html {
   img {
-    border: 0;
-    border-radius: 6px;
+    border: 1px solid var(--hairline-soft);
+    border-radius: var(--radius-sm);
     width: 100%;
-    box-shadow: 0 1px 2px 1px var(--card-shadow-color);
+    box-shadow: none;
     height: 100%;
     object-fit: cover;
     aspect-ratio: 16/9;
@@ -128,16 +190,12 @@ html {
     padding-left: 16px;
   }
 
-  .app-dark-theme {
-    img {
-      filter: brightness(0.7);
-    }
-  }
-
   blockquote,
   pre {
-    background-color: var(--color-gray-3);
-    padding: 8px;
+    background-color: var(--block-soft);
+    border: 1px solid var(--hairline-soft);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
 
     p {
       margin: 0;
@@ -147,26 +205,34 @@ html {
   table {
     width: 100%;
     margin-bottom: 10px;
+    border-collapse: collapse;
+
     tbody {
       width: 100%;
     }
+
     td,
     th {
       text-align: center;
       padding: 8px;
-      border: 1px solid var(--color-gray-4);
+      border: 1px solid var(--hairline);
     }
 
     th {
-      background-color: var(--color-gray-2);
+      background-color: var(--canvas-soft);
     }
   }
 }
 
-// Override the AntDesign original style
+/* ============================================================================
+ * Ant Design Vue overrides aligned with DESIGN.md
+ * ========================================================================== */
+
+/* DESIGN.md §6.3 — Flat scrim, no blur on modal/drawer backdrop */
 .ant-modal-mask,
 .ant-drawer-mask {
-  backdrop-filter: saturate(110%) blur(4px);
+  background-color: var(--scrim) !important;
+  backdrop-filter: none !important;
 }
 
 .ant-modal {
@@ -174,41 +240,224 @@ html {
   margin-bottom: 16px !important;
 }
 
-// Override the AntDesign progress bar animation
+/* DESIGN.md §6.2 & §11.4 — Floating sheets lift with --shadow-modal and 14px radius */
+.ant-modal-content {
+  border-radius: var(--radius-md) !important;
+  border: 1px solid var(--hairline-soft) !important;
+  background-color: var(--canvas-soft) !important;
+  box-shadow: var(--shadow-modal) !important;
+}
+
+.ant-modal-header {
+  background-color: transparent !important;
+  border-bottom: 1px solid var(--hairline-soft);
+}
+
+.ant-drawer-content {
+  background-color: var(--canvas-soft) !important;
+  box-shadow: var(--shadow-modal) !important;
+}
+
+.ant-dropdown-menu,
+.ant-select-dropdown,
+.ant-popover-inner {
+  border-radius: var(--radius-md) !important;
+  border: 1px solid var(--hairline) !important;
+  background-color: var(--canvas-soft) !important;
+  box-shadow: var(--shadow-modal) !important;
+}
+
+.ant-dropdown-menu-item,
+.ant-select-item {
+  border-radius: var(--radius-sm) !important;
+  transition: background-color var(--motion-state), color var(--motion-state);
+}
+
+.ant-dropdown-menu-item:hover,
+.ant-select-item-option-active {
+  background-color: var(--ink-hover-5) !important;
+}
+
+.ant-select-item-option-selected {
+  background-color: var(--ink-active-8) !important;
+  color: var(--ink) !important;
+}
+
+/* DESIGN.md §11.1 — Monochrome polarity-flip buttons, zero shadows */
+.ant-btn {
+  border-radius: var(--control-radius) !important;
+  box-shadow: none !important;
+  font-weight: var(--wt-label);
+  transition:
+    background-color var(--motion-state),
+    border-color var(--motion-state),
+    color var(--motion-state),
+    opacity var(--motion-state) !important;
+}
+
+.ant-btn-default {
+  background-color: var(--canvas-soft);
+  border-color: var(--hairline);
+  color: var(--ink);
+
+  &:not(:disabled):hover {
+    background-color: var(--field) !important;
+    border-color: var(--ink) !important;
+    color: var(--ink) !important;
+  }
+}
+
+.ant-btn-primary {
+  background-color: var(--primary) !important;
+  border-color: var(--primary) !important;
+  color: var(--on-primary) !important;
+
+  &:not(:disabled):hover {
+    opacity: 0.9;
+    background-color: var(--primary) !important;
+    border-color: var(--primary) !important;
+    color: var(--on-primary) !important;
+  }
+}
+
+.ant-btn-dangerous,
+.ant-btn-dangerous.ant-btn-default,
+.ant-btn-dangerous.ant-btn-primary {
+  background-color: transparent !important;
+  border: 1px solid var(--danger) !important;
+  color: var(--danger) !important;
+
+  &:not(:disabled):hover {
+    background-color: var(--danger-hover-bg) !important;
+    border-color: var(--danger) !important;
+    color: var(--danger) !important;
+  }
+}
+
+.ant-btn-text,
+.ant-btn-link {
+  color: var(--ink);
+
+  &:not(:disabled):hover {
+    background-color: var(--ink-hover-5) !important;
+    color: var(--ink) !important;
+  }
+}
+
+/* DESIGN.md §11.2 — Borderless --field inputs raising to --field-strong on hover/focus */
+.ant-input,
+.ant-input-affix-wrapper,
+.ant-input-number,
+.ant-picker,
+.ant-select:not(.ant-select-customize-input) .ant-select-selector {
+  border-radius: var(--radius-sm) !important;
+  border-color: transparent !important;
+  background-color: var(--field) !important;
+  color: var(--ink) !important;
+  box-shadow: none !important;
+  transition: background-color var(--motion-state) !important;
+
+  &:hover,
+  &:focus,
+  &:focus-within {
+    border-color: transparent !important;
+    background-color: var(--field-strong) !important;
+    box-shadow: none !important;
+  }
+}
+
+.ant-input::placeholder,
+.ant-input-affix-wrapper input::placeholder,
+.ant-select-selection-placeholder {
+  color: var(--text-muted) !important;
+}
+
+.ant-input-affix-wrapper > input.ant-input {
+  background-color: transparent !important;
+}
+
+/* Tables, cards, tags, switches */
+.ant-table {
+  background-color: transparent !important;
+  color: var(--ink) !important;
+}
+
+.ant-table-thead > tr > th {
+  background-color: var(--block-soft) !important;
+  color: var(--text-muted) !important;
+  border-bottom: 1px solid var(--hairline) !important;
+  font-weight: var(--wt-label);
+}
+
+.ant-table-tbody > tr > td {
+  border-bottom: 1px solid var(--hairline-soft) !important;
+}
+
+.ant-table-tbody > tr:hover > td {
+  background-color: var(--ink-hover-4) !important;
+}
+
+.ant-card {
+  border-radius: var(--radius-md) !important;
+  border: 1px solid var(--hairline-soft) !important;
+  background-color: var(--canvas-soft) !important;
+  box-shadow: none !important;
+}
+
+.ant-tag {
+  border-radius: var(--control-radius);
+}
+
+.ant-switch {
+  border-radius: var(--radius-pill) !important;
+}
+
+.ant-tabs-ink-bar {
+  background-color: var(--ink) !important;
+}
+
+.ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn {
+  color: var(--ink) !important;
+}
+
+/* Override the AntDesign progress bar animation */
 .no-animation .ant-progress-bg {
   transition: none !important;
 }
 
-// Scrollbar
+/* DESIGN.md §8.3 — Subtle 6px pill scrollbars */
 *::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 
 *::-webkit-scrollbar-thumb {
-  border-radius: 4px;
-  box-shadow: inset 0 0 5px rgba(69, 69, 69, 0.082);
-  background: #74717167;
+  border-radius: var(--radius-pill);
+  background: var(--scrollbar-thumb);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
 }
 
 *::-webkit-scrollbar-track {
-  box-shadow: inset 0 0 5px rgba(49, 49, 49, 0.041);
-  border-radius: 4px;
-  background: #ffffff0a;
+  background: transparent;
 }
 
+/* Market / package cards (monochrome, shadow-free) */
 .package-card-content {
   display: flex;
   flex-direction: column;
   gap: 10px;
   justify-content: space-between;
   height: 100%;
-  transition: all 0.3s ease;
+  transition: opacity var(--motion-state);
 }
 
 .package-image-container {
   overflow: hidden;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--hairline-soft);
 }
 
 .package-info {
@@ -222,47 +471,40 @@ html {
 
 .download-button {
   margin: 0 auto;
-  transition: all 0.3s ease;
+  transition: opacity var(--motion-state), background-color var(--motion-state);
   max-width: 140px;
 }
 
 .package-image {
   user-select: none;
   position: relative;
-  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  height: 100%;
+  transition: transform var(--motion-presence);
   width: 100%;
   object-fit: cover;
   height: 160px;
-  background-color: var(--color-gray-1);
+  background-color: var(--block-soft);
 }
 
 .package-image:hover {
-  transform: scale(1.08) rotate(2deg);
-  filter: brightness(1.1) contrast(1.1);
-}
-
-.package-image:hover::after {
-  opacity: 1;
+  transform: scale(1.03);
 }
 
 .ant-card:hover .download-button {
-  transform: scale(1.08);
-  box-shadow:
-    0 8px 20px rgba(24, 144, 255, 0.4),
-    0 0 15px rgba(24, 144, 255, 0.2);
-  background: linear-gradient(45deg, #1890ff, #40a9ff);
-  border: none;
-  animation: pulse-glow 2s infinite;
+  opacity: 0.92;
 }
 
 .package-subtitle {
   cursor: pointer;
-  background-color: var(--card-bottom-background-color);
-  color: rgb(255, 255, 255) !important;
-  padding: 8px;
-  font-size: 14px !important;
-  font-weight: 400 !important;
+  background: linear-gradient(
+    to top,
+    rgb(0 0 0 / 72%) 0%,
+    rgb(0 0 0 / 38%) 58%,
+    transparent 100%
+  );
+  color: var(--on-overlay) !important;
+  padding: 10px 8px 8px;
+  font-size: 13px !important;
+  font-weight: var(--wt-label) !important;
   position: absolute;
   bottom: 0;
   left: 0;
@@ -278,28 +520,10 @@ html {
 }
 
 .selected {
-  border: 1px solid var(--color-blue-6) !important;
+  border: 1px solid var(--ink) !important;
+  background-color: var(--ink-active-8) !important;
   user-select: none;
-  transition: all 0.3s;
-
-  &:hover {
-    border: 1px solid var(--color-blue-6);
-    box-shadow: inset 0 0 0 0.5px var(--color-blue-6);
-  }
-}
-
-@keyframes pulse-glow {
-  0%,
-  100% {
-    box-shadow:
-      0 8px 20px rgba(24, 144, 255, 0.4),
-      0 0 15px rgba(24, 144, 255, 0.2);
-  }
-  50% {
-    box-shadow:
-      0 8px 25px rgba(24, 144, 255, 0.6),
-      0 0 25px rgba(24, 144, 255, 0.4);
-  }
+  transition: background-color var(--motion-state), border-color var(--motion-state);
 }
 
 .compact-btn-right {

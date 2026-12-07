@@ -214,14 +214,14 @@ const breakInNeed = (a: number, b: number = 0) => {
 .status-text {
   font-size: 2rem;
   font-weight: 500;
-  letter-spacing: -0.1em;
-  color: #606060;
-  font-family: auto;
+  letter-spacing: -0.02em;
+  color: var(--text-muted);
+  font-family: var(--font-ui-sans);
 
   &__highlight {
     font-size: 3rem;
-    font-weight: 600;
-    color: var(--color-primary);
+    font-weight: var(--wt-display);
+    color: var(--ink);
   }
 }
 
@@ -276,7 +276,7 @@ const breakInNeed = (a: number, b: number = 0) => {
 
     &__detail {
       font-size: 12px;
-      color: #909090;
+      color: var(--text-muted);
     }
   }
 }

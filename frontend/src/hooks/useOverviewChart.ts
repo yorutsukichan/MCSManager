@@ -1,6 +1,21 @@
 import { init, graphic, type ECharts } from "echarts";
 import { onMounted, onUnmounted, ref } from "vue";
 
+function readCssToken(name: string, fallback: string): string {
+  if (typeof window === "undefined" || !document?.body) return fallback;
+  const val = getComputedStyle(document.body).getPropertyValue(name).trim();
+  return val || fallback;
+}
+
+function getChartPalette() {
+  const seriesColor = readCssToken("--chart-1", "#5b8def");
+  const ink = readCssToken("--ink", "#141414");
+  const muted = readCssToken("--text-muted", "#707070");
+  const hairline = readCssToken("--hairline", "#e0e0e0");
+  const surface = readCssToken("--surface-base", "#f3f3f3");
+  return { seriesColor, ink, muted, hairline, surface };
+}
+
 export function useSimpleChart(dom: string) {
   let chart = ref<ECharts>();
 
@@ -40,21 +55,22 @@ export function useOverviewChart(dom: string) {
 }
 
 function getChartDefaultOption() {
+  const { seriesColor, ink, muted, hairline, surface } = getChartPalette();
   return {
     tooltip: {
       trigger: "axis",
-      backgroundColor: "rgba(20, 24, 35, 0.85)",
-      borderColor: "rgba(67, 145, 250, 0.3)",
+      backgroundColor: surface,
+      borderColor: hairline,
       borderWidth: 1,
       padding: [6, 10],
       textStyle: {
-        color: "#e0e6f0",
+        color: ink,
         fontSize: 12
       },
       axisPointer: {
         type: "line",
         lineStyle: {
-          color: "rgba(67, 145, 250, 0.5)",
+          color: hairline,
           width: 1,
           type: "dashed"
         }
@@ -74,7 +90,7 @@ function getChartDefaultOption() {
             : p.axisValue;
         const num = Number(val);
         const displayVal = Number.isInteger(num) ? num : num.toFixed(1);
-        return `<span style="color:#94b8e0;font-size:11px">${xVal}</span><br/><span style="font-weight:600;font-size:13px">${displayVal}</span>`;
+        return `<span style="color:${muted};font-size:11px">${xVal}</span><br/><span style="font-weight:600;font-size:13px;color:${ink}">${displayVal}</span>`;
       }
     },
     grid: {
@@ -90,10 +106,10 @@ function getChartDefaultOption() {
       show: true,
       axisLabel: {
         fontSize: 10,
-        color: "rgba(160, 180, 210, 0.7)",
+        color: muted,
         margin: 4
       },
-      axisLine: { show: true, lineStyle: { color: "rgba(100, 130, 180, 0.2)" } },
+      axisLine: { show: true, lineStyle: { color: hairline } },
       axisTick: { show: false }
     },
     yAxis: {
@@ -105,13 +121,13 @@ function getChartDefaultOption() {
       axisLabel: {
         formatter: "{value}",
         fontSize: 10,
-        color: "rgba(160, 180, 210, 0.7)",
+        color: muted,
         margin: 4
       },
       splitLine: {
         show: true,
         lineStyle: {
-          color: "rgba(100, 130, 180, 0.12)",
+          color: hairline,
           type: "dashed",
           width: 1
         }
@@ -126,16 +142,13 @@ function getChartDefaultOption() {
         smoothMonotone: "x",
         showSymbol: false,
         lineStyle: {
-          color: "rgba(67, 145, 250, 0.95)",
-          width: 1.5,
-          shadowColor: "rgba(67, 145, 250, 0.3)",
-          shadowBlur: 4
+          color: seriesColor,
+          width: 1.5
         },
         areaStyle: {
           color: new graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: "rgba(67, 145, 250, 0.55)" },
-            { offset: 0.6, color: "rgba(40, 100, 210, 0.15)" },
-            { offset: 1, color: "rgba(17, 60, 150, 0)" }
+            { offset: 0, color: `${seriesColor}40` },
+            { offset: 1, color: `${seriesColor}00` }
           ])
         }
       }
@@ -144,21 +157,22 @@ function getChartDefaultOption() {
 }
 
 function getSimpleChartDefaultOption() {
+  const { seriesColor, ink, muted, hairline, surface } = getChartPalette();
   return {
     tooltip: {
       trigger: "axis",
-      backgroundColor: "rgba(20, 24, 35, 0.85)",
-      borderColor: "rgba(67, 145, 250, 0.3)",
+      backgroundColor: surface,
+      borderColor: hairline,
       borderWidth: 1,
       padding: [6, 10],
       textStyle: {
-        color: "#e0e6f0",
+        color: ink,
         fontSize: 12
       },
       axisPointer: {
         type: "line",
         lineStyle: {
-          color: "rgba(67, 145, 250, 0.5)",
+          color: hairline,
           width: 1,
           type: "dashed"
         }
@@ -176,7 +190,7 @@ function getSimpleChartDefaultOption() {
           typeof data === "object" && data !== null && !Array.isArray(data)
             ? data.time
             : p.axisValue;
-        return `<span style="color:#94b8e0;font-size:11px">#${xVal}</span><br/><span style="font-weight:600;font-size:13px">${Number(val).toFixed(1)}<span style="font-size:11px;font-weight:400;margin-left:1px">%</span></span>`;
+        return `<span style="color:${muted};font-size:11px">#${xVal}</span><br/><span style="font-weight:600;font-size:13px;color:${ink}">${Number(val).toFixed(1)}<span style="font-size:11px;font-weight:400;margin-left:1px">%</span></span>`;
       }
     },
     grid: {
@@ -197,13 +211,13 @@ function getSimpleChartDefaultOption() {
       axisLabel: {
         formatter: "{value}%",
         fontSize: 10,
-        color: "rgba(160, 180, 210, 0.7)",
+        color: muted,
         margin: 4
       },
       splitLine: {
         show: true,
         lineStyle: {
-          color: "rgba(100, 130, 180, 0.12)",
+          color: hairline,
           type: "dashed",
           width: 1
         }
@@ -218,25 +232,13 @@ function getSimpleChartDefaultOption() {
         smoothMonotone: "x",
         showSymbol: false,
         lineStyle: {
-          color: "rgba(67, 145, 250, 0.95)",
-          width: 1.5,
-          shadowColor: "rgba(67, 145, 250, 0.3)",
-          shadowBlur: 4
+          color: seriesColor,
+          width: 1.5
         },
         areaStyle: {
           color: new graphic.LinearGradient(0, 0, 0, 1, [
-            {
-              offset: 0,
-              color: "rgba(67, 145, 250, 0.55)"
-            },
-            {
-              offset: 0.6,
-              color: "rgba(40, 100, 210, 0.15)"
-            },
-            {
-              offset: 1,
-              color: "rgba(17, 60, 150, 0)"
-            }
+            { offset: 0, color: `${seriesColor}40` },
+            { offset: 1, color: `${seriesColor}00` }
           ])
         }
       }

@@ -179,31 +179,28 @@ const openPhoneMenu = (b = false) => {
   background-color: rgba(255, 193, 7, 0.34) !important;
 }
 
-.nav-button-success:hover {
-  background-color: rgba(64, 156, 216, 0.12) !important;
+.nav-button-success:hover,
+.nav-button-primary:hover {
+  background-color: var(--ink-hover-5) !important;
 }
 
 .nav-button-danger:hover {
-  background-color: #ff19116f !important;
-}
-
-.nav-button-primary:hover {
-  background-color: rgba(255, 255, 255, 0.25) !important;
-}
-
-.nav-button-success:hover {
-  background-color: #48e6635a !important;
+  background-color: var(--danger-hover-bg) !important;
+  color: var(--danger) !important;
 }
 
 .phone-menu {
   .phone-menu-btn {
-    padding: 16px 8px;
-    border-bottom: 1px solid var(--color-gray-4);
-    color: var(--color-gray-12);
+    padding: 14px 10px;
+    border-radius: var(--control-radius);
+    border-bottom: 1px solid var(--hairline-soft);
+    color: var(--ink);
+    transition: background-color var(--motion-state);
   }
 
   .phone-menu-btn-active {
-    background-color: rgba(64, 156, 216, 0.12);
+    background-color: var(--ink-active-8);
+    font-weight: var(--wt-label);
   }
 }
 
@@ -211,16 +208,13 @@ const openPhoneMenu = (b = false) => {
   height: 60px;
   width: 100%;
 
-  // display: flex;
-  // justify-content: space-between;
-  // align-items: center;
-  // margin: 0px;
   .card-panel {
-    background-color: var(--app-header-bg);
+    background-color: var(--canvas-soft);
+    border: 1px solid var(--hairline);
     margin-top: 8px;
 
     button {
-      color: var(--color-always-white) !important;
+      color: var(--ink) !important;
     }
   }
 
@@ -231,15 +225,14 @@ const openPhoneMenu = (b = false) => {
 }
 
 .app-header-wrapper {
-  box-shadow: 0 2px 4px 0 var(--card-shadow-color);
-  background-image: url("@/assets/side.png");
+  box-shadow: none;
+  border-bottom: 1px solid var(--hairline);
   width: 100%;
   display: flex;
   justify-content: center;
   align-items: center;
-  background-color: var(--app-header-bg);
-  backdrop-filter: saturate(180%) blur(20px);
-  color: var(--app-header-text-color);
+  background-color: var(--canvas-soft);
+  color: var(--ink);
 
   position: fixed;
   top: 0;
@@ -247,9 +240,6 @@ const openPhoneMenu = (b = false) => {
   right: 0;
 
   z-index: 20;
-
-  // Smooth height transition
-  transition: height 0.3s ease-in-out;
 
   .app-header-content {
     @extend .global-app-container;
@@ -260,9 +250,6 @@ const openPhoneMenu = (b = false) => {
     width: 100%;
     height: var(--header-height);
 
-    // Smooth height transition
-    transition: height 0.3s ease-in-out;
-
     .btns {
       display: flex;
       align-items: center;
@@ -270,33 +257,39 @@ const openPhoneMenu = (b = false) => {
   }
 
   .nav-button {
-    margin: 0 4px;
-    font-size: 14px;
-    transition: all 0.4s;
-    color: var(--app-header-text-color) !important;
+    margin: 0 3px;
+    font-size: 13.5px;
+    font-weight: var(--wt-label);
+    transition:
+      background-color var(--motion-state),
+      color var(--motion-state);
+    color: var(--text-muted) !important;
     text-align: center;
-    padding: 8px 12px;
-    min-width: 40px;
+    padding: 6px 11px;
+    min-width: 36px;
     cursor: pointer;
-    border-radius: 6px;
+    border-radius: var(--control-radius);
     user-select: none;
   }
 
   .right-nav-button {
     margin: 0 2px;
     font-size: 14px;
-    padding: 8px 8px;
+    padding: 7px 8px;
   }
 
   .icon-button {
     font-size: 16px !important;
   }
+
   .nav-button:hover {
-    background-color: rgba(215, 215, 215, 0.261);
+    background-color: var(--ink-hover-5);
+    color: var(--ink) !important;
   }
 
   .nav-button-active {
-    background-color: rgba(215, 215, 215, 0.35);
+    background-color: var(--ink-active-8);
+    color: var(--ink) !important;
   }
 
   .logo {

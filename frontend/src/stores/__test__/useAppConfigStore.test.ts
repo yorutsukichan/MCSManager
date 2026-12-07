@@ -63,6 +63,9 @@ beforeEach(() => {
   localStorage.clear();
   document.body.removeAttribute("style");
   document.body.className = "";
+  document.documentElement.removeAttribute("style");
+  document.documentElement.removeAttribute("data-bg-image");
+  document.documentElement.removeAttribute("data-glass");
   vi.stubGlobal("matchMedia", (query: string) => {
     const target = new EventTarget();
     const mediaQuery = Object.assign(target, {
@@ -139,7 +142,7 @@ describe("responsive panel backgrounds", () => {
     store.setTheme(AppTheme.DARK);
     await flushPromises();
     expect(image).toHaveBeenLastCalledWith(expect.stringContaining("preview-phone.png"));
-    expect(image).toHaveBeenLastCalledWith(expect.stringContaining("rgba(0,0,0,0.65)"));
+    expect(image).toHaveBeenLastCalledWith(expect.stringContaining("rgba(20, 20, 20, 0.78)"));
     expect(document.body.classList.contains("app-dark-extend-theme")).toBe(true);
     expect(document.body.classList.contains("app-light-extend-theme")).toBe(false);
     store.setTheme(AppTheme.LIGHT);
@@ -179,5 +182,33 @@ describe("responsive panel backgrounds", () => {
     await nextTick();
     expect(document.body.style.backgroundImage).toBe("");
     expect(store.hasBgImage.value).toBe(false);
+  });
+
+  it("applies DESIGN.md monochrome AntDV tokens and glass attributes", async () => {
+    await start({ backgroundImage: "desktop.png", surfaceCover: 40, glassBlur: 10 });
+    expect(document.documentElement.getAttribute("data-glass")).toBe("true");
+    expect(document.documentElement.style.getPropertyValue("--canvas-soft")).toBe(
+      "color-mix(in srgb, #f3f3f3 25.6%, transparent)"
+    );
+    expect(document.documentElement.style.getPropertyValue("--glass-blur")).toBe("10px");
+    expect(store.themeConfig.token?.colorPrimary).toBe("#141414");
+    expect(store.themeConfig.token?.colorTextLightSolid).toBe("#ffffff");
+    expect(store.themeConfig.token?.borderRadius).toBe(10);
+    expect(store.themeConfig.token?.borderRadiusLG).toBe(14);
+  });
+
+  it("derives dark polarity and monochrome tokens from custom dark panelColor preview", async () => {
+    await start({});
+    store.previewAppearance({ panelColor: "#1b1b1b", pageColor: "#101010" });
+    await nextTick();
+    expect(document.body.classList.contains("app-dark-theme")).toBe(true);
+    expect(document.documentElement.style.colorScheme).toBe("dark");
+    expect(store.themeConfig.token?.colorPrimary).toBe("#f5f5f5");
+    expect(store.themeConfig.token?.colorTextLightSolid).toBe("#141414");
+
+    store.resetAppearance();
+    await nextTick();
+    expect(document.body.classList.contains("app-light-theme")).toBe(true);
+    expect(store.themeConfig.token?.colorPrimary).toBe("#141414");
   });
 });

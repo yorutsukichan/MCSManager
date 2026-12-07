@@ -598,10 +598,10 @@ onMounted(async () => {
           </template>
           <template #center>
             <div class="search-input">
-              <a-input-group compact>
+              <div class="search-input-group">
                 <a-select
                   v-model:value="operationForm.status"
-                  style="width: 90px"
+                  style="width: 108px; flex-shrink: 0"
                   @change="handleQueryInstance"
                 >
                   <a-select-option value="">
@@ -614,7 +614,7 @@ onMounted(async () => {
                 <a-input
                   v-model:value.trim="operationForm.instanceName"
                   :placeholder="t('TXT_CODE_ce132192')"
-                  style="width: calc(100% - 90px)"
+                  style="flex: 1; min-width: 0"
                   @press-enter="handleQueryInstance"
                   @change="handleQueryInstance"
                 >
@@ -622,7 +622,7 @@ onMounted(async () => {
                     <search-outlined />
                   </template>
                 </a-input>
-              </a-input-group>
+              </div>
             </div>
           </template>
         </BetweenMenus>
@@ -806,21 +806,22 @@ onMounted(async () => {
 
 <style lang="scss" scoped>
 .search-input {
-  transition: all 0.6s;
-  text-align: center;
-  width: 80%;
+  width: 100%;
+  max-width: 440px;
+}
+
+.search-input-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
 }
 
 @media (max-width: 992px) {
   .search-input {
-    transition: all 0.4s;
-    text-align: center;
+    max-width: 100%;
     width: 100% !important;
   }
-}
-
-.search-input:hover {
-  width: 100%;
 }
 
 .instances-tag-container {

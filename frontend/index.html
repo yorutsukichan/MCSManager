@@ -9,23 +9,36 @@
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
     />
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#141414" media="(prefers-color-scheme: dark)" />
 
     <link rel="icon" href="/favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    />
     <title>MCSManager Panel</title>
 
     <style>
       #before-app-mounted {
-        --loading-bg-color: #f3efef;
-        --loading-color: #2a2828;
-        --loading-subtitle-color: #3b3939;
+        --loading-bg-color: #ffffff;
+        --loading-color: #141414;
+        --loading-subtitle-color: #707070;
+        --loading-border-color: #e0e0e0;
+        --loading-btn-bg: #141414;
+        --loading-btn-fg: #ffffff;
       }
 
       @media (prefers-color-scheme: dark) {
         #before-app-mounted {
-          --loading-bg-color: #242323;
-          --loading-color: #f3efef;
-          --loading-subtitle-color: #9d9999;
+          --loading-bg-color: #141414;
+          --loading-color: #f5f5f5;
+          --loading-subtitle-color: #a3a3a3;
+          --loading-border-color: #333333;
+          --loading-btn-bg: #f5f5f5;
+          --loading-btn-fg: #141414;
         }
       }
 
@@ -118,22 +131,22 @@
       #before-app-mounted .error-button {
         padding: 10px 24px;
         font-size: 14px;
-        font-weight: 500;
-        color: #fff;
-        background-color: #3b82f6;
-        border: none;
-        border-radius: 6px;
+        font-weight: 600;
+        color: var(--loading-btn-fg);
+        background-color: var(--loading-btn-bg);
+        border: 1px solid var(--loading-border-color);
+        border-radius: 10px;
         cursor: pointer;
-        transition: background-color 0.2s;
+        transition: opacity 120ms cubic-bezier(0, 0, 0.2, 1);
         outline: none;
       }
 
       #before-app-mounted .error-button:hover {
-        background-color: #2563eb;
+        opacity: 0.9;
       }
 
       #before-app-mounted .error-button:active {
-        background-color: #1d4ed8;
+        opacity: 0.82;
       }
     </style>
 

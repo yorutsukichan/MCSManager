@@ -25,7 +25,9 @@ const mocks = vi.hoisted(() => ({
   setSettingsConfig: vi.fn(),
   reportErrorMsg: vi.fn(),
   useUploadFileDialog: vi.fn(async (): Promise<string | undefined> => undefined),
-  setBackgroundImage: vi.fn()
+  setBackgroundImage: vi.fn(),
+  previewAppearance: vi.fn(),
+  resetAppearance: vi.fn()
 }));
 
 vi.mock("@/services/apis", () => ({
@@ -45,7 +47,9 @@ vi.mock("@/stores/useLayoutConfig", () => ({
 vi.mock("@/stores/useAppConfigStore", () => ({
   useAppConfigStore: () => ({
     setLogoImage: vi.fn(),
-    setBackgroundImage: mocks.setBackgroundImage
+    setBackgroundImage: mocks.setBackgroundImage,
+    previewAppearance: mocks.previewAppearance,
+    resetAppearance: mocks.resetAppearance
   })
 }));
 
@@ -536,6 +540,48 @@ describe("Settings.vue phone background", () => {
     expect(mocks.setSettingsConfig.mock.calls[0][0].theme).toMatchObject({
       pBgUrl: "phone-new.png",
       backgroundImage: "desktop.png"
+    });
+  });
+
+  it("previews, saves, and resets custom appearance settings", async () => {
+    await openAppearance();
+    const customSection = wrapper.find(".appearance-custom-section");
+    expect(customSection.exists()).toBe(true);
+
+    const colorInputs = customSection.findAll('input[type="color"]');
+    await colorInputs[0].setValue("#101010");
+    await colorInputs[1].setValue("#1c1c1c");
+    expect(mocks.previewAppearance).toHaveBeenLastCalledWith({
+      pageColor: "#101010",
+      panelColor: "#1c1c1c",
+      surfaceCover: 40,
+      glassBlur: 10
+    });
+
+    const saveBtn = customSection
+      .findAll("button")
+      .find((b) => b.text().includes("TXT_CODE_abfe9512"))!;
+    await saveBtn.trigger("click");
+    await confirmSave();
+    expect(mocks.setSettingsConfig.mock.calls[0][0].theme).toMatchObject({
+      pageColor: "#101010",
+      panelColor: "#1c1c1c",
+      surfaceCover: 40,
+      glassBlur: 10
+    });
+
+    mocks.setSettingsConfig.mockClear();
+    const resetBtn = customSection
+      .findAll("button")
+      .find((b) => b.text().includes("TXT_CODE_50d471b2"))!;
+    await resetBtn.trigger("click");
+    await confirmSave();
+    expect(mocks.resetAppearance).toHaveBeenCalled();
+    expect(mocks.setSettingsConfig.mock.calls[0][0].theme).toMatchObject({
+      pageColor: "",
+      panelColor: "",
+      surfaceCover: 40,
+      glassBlur: 10
     });
   });
 });

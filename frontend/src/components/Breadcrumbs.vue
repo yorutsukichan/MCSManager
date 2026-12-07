@@ -63,10 +63,26 @@ const items = computed<BreadcrumbItem[]>(() => {
 
 <style lang="scss" scoped>
 .breadcrumbs {
-  font-size: 18px;
+  font-size: 13px;
+  color: var(--text-muted);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20px 0px;
+  padding: 16px 0;
+
+  :deep(.ant-breadcrumb a) {
+    color: var(--text-muted);
+    transition: color var(--motion-state);
+
+    &:hover {
+      color: var(--ink);
+      background-color: transparent;
+    }
+  }
+
+  :deep(.ant-breadcrumb li:last-child) {
+    color: var(--ink);
+    font-weight: var(--wt-label);
+  }
 }
 </style>

@@ -2,12 +2,25 @@
 import logo from "@/assets/logo.png";
 import { useScreen } from "@/hooks/useScreen";
 import { getCurrentLang, setLanguage } from "@/lang/i18n";
+import {
+  buildPhotoBackgroundCss,
+  clampGlassBlur,
+  clampSurfaceCover,
+  DEFAULT_GLASS_BLUR,
+  DEFAULT_SURFACE_COVER,
+  deriveAppearancePalette,
+  normalizeHexColor,
+  type AppearanceSettings
+} from "@/tools/appearanceColors";
 import { AppTheme, THEME_KEY } from "@/types/const";
 import { createGlobalState, useBreakpoints, useLocalStorage, usePreferredDark } from "@vueuse/core";
 import { theme as antTheme } from "ant-design-vue";
 import type { ThemeConfig } from "ant-design-vue/es/config-provider/context";
 import { computed, onMounted, reactive, ref, watch } from "vue";
 import { useLayoutConfigStore } from "./useLayoutConfig";
+
+const UI_FONT_FAMILY =
+  "'Google Sans', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Helvetica Neue', Arial, 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif";
 
 export const useAppConfigStore = createGlobalState(() => {
   const isPreferredDark = usePreferredDark();
@@ -16,9 +29,19 @@ export const useAppConfigStore = createGlobalState(() => {
   const theme: ThemeConfig = reactive({
     algorithm: antTheme.defaultAlgorithm,
     token: {
+      fontSize: 14,
       fontSizeLG: 14,
       fontSizeSM: 12,
-      fontSizeXL: 18
+      fontSizeXL: 18,
+      borderRadius: 10,
+      borderRadiusLG: 14,
+      borderRadiusSM: 8,
+      fontFamily: UI_FONT_FAMILY,
+      colorPrimary: "#141414",
+      colorTextLightSolid: "#ffffff",
+      colorError: "#b3261e",
+      boxShadow: "none",
+      boxShadowSecondary: "0 24px 64px -24px rgb(20 20 20 / 24%)"
     }
   });
   const appConfig = reactive({
@@ -42,6 +65,17 @@ export const useAppConfigStore = createGlobalState(() => {
   );
   const hasBgImage = computed(() => Boolean(backgroundImage.value));
 
+  const appearance = reactive<Required<AppearanceSettings>>({
+    pageColor: "",
+    panelColor: "",
+    surfaceCover: DEFAULT_SURFACE_COVER,
+    glassBlur: DEFAULT_GLASS_BLUR
+  });
+
+  const derivedAppearance = computed(() =>
+    deriveAppearancePalette(appearance, isDarkTheme.value, hasBgImage.value)
+  );
+
   /** Main app nav layout: "left" = sidebar, "right" = top header only. Filled by initAppTheme(). */
   const sidebarPosition = ref<"left" | "right">("left");
 
@@ -59,51 +93,101 @@ export const useAppConfigStore = createGlobalState(() => {
     backgrounds[target] = url;
   };
 
-  watch(
-    [backgroundImage, isDarkTheme],
-    ([url]) => {
-      const body = document.querySelector("body");
-      if (body) {
-        if (!url) {
-          body.style.removeProperty("background-image");
-          body.style.removeProperty("background-size");
-          body.style.removeProperty("background-position");
-          body.style.removeProperty("background-repeat");
-          body.classList.remove("app-light-extend-theme", "app-dark-extend-theme");
-          return;
-        }
+  const previewAppearance = (next: Partial<AppearanceSettings>) => {
+    if (next.pageColor !== undefined) {
+      appearance.pageColor = normalizeHexColor(next.pageColor);
+    }
+    if (next.panelColor !== undefined) {
+      appearance.panelColor = normalizeHexColor(next.panelColor);
+    }
+    if (next.surfaceCover !== undefined) {
+      appearance.surfaceCover = clampSurfaceCover(next.surfaceCover, DEFAULT_SURFACE_COVER);
+    }
+    if (next.glassBlur !== undefined) {
+      appearance.glassBlur = clampGlassBlur(next.glassBlur, DEFAULT_GLASS_BLUR);
+    }
+  };
+
+  const resetAppearance = () => {
+    appearance.pageColor = "";
+    appearance.panelColor = "";
+    appearance.surfaceCover = DEFAULT_SURFACE_COVER;
+    appearance.glassBlur = DEFAULT_GLASS_BLUR;
+  };
+
+  const syncDomAndAntTheme = () => {
+    const derived = derivedAppearance.value;
+    const root = document.documentElement;
+    const body = document.body;
+
+    theme.algorithm = derived.isDark ? antTheme.darkAlgorithm : antTheme.defaultAlgorithm;
+    theme.token = {
+      ...theme.token,
+      colorPrimary: derived.primary,
+      colorTextLightSolid: derived.onPrimary,
+      colorError: derived.danger,
+      colorBgBase: derived.canvas,
+      colorBgContainer: derived.surfaceBase,
+      colorBgElevated: derived.surfaceBase,
+      colorText: derived.ink,
+      colorTextSecondary: derived.textMuted,
+      colorBorder: derived.hairline,
+      colorBorderSecondary: derived.hairlineSoft,
+      borderRadius: 10,
+      borderRadiusLG: 14,
+      borderRadiusSM: 8,
+      fontFamily: UI_FONT_FAMILY,
+      boxShadow: "none",
+      boxShadowSecondary: "0 24px 64px -24px rgb(20 20 20 / 24%)"
+    };
+
+    if (root) {
+      root.style.colorScheme = derived.colorScheme;
+      for (const [key, value] of Object.entries(derived.vars)) {
+        root.style.setProperty(key, value);
+      }
+      if (hasBgImage.value) {
+        root.setAttribute("data-bg-image", "true");
+        root.setAttribute("data-glass", "true");
+      } else {
+        root.removeAttribute("data-bg-image");
+        root.removeAttribute("data-glass");
+      }
+    }
+
+    if (body) {
+      if (derived.isDark) {
+        body.classList.add("app-dark-theme");
+        body.classList.remove("app-light-theme");
+      } else {
+        body.classList.add("app-light-theme");
+        body.classList.remove("app-dark-theme");
+      }
+
+      const url = backgroundImage.value;
+      if (!url) {
+        body.style.removeProperty("background-image");
+        body.style.removeProperty("background-size");
+        body.style.removeProperty("background-position");
+        body.style.removeProperty("background-repeat");
+        body.classList.remove("app-light-extend-theme", "app-dark-extend-theme");
+      } else {
         body.style.backgroundSize = "cover";
         body.style.backgroundPosition = "center";
         body.style.backgroundRepeat = "no-repeat";
-        if (isDarkTheme.value) {
-          body.style.backgroundImage = `linear-gradient(135deg, rgba(0,0,0,0.65), rgba(0,0,0,0.65) 100%), url(${JSON.stringify(
-            url
-          )})`;
+        body.style.backgroundImage = buildPhotoBackgroundCss(url, derived.canvas);
+        if (derived.isDark) {
           body.classList.remove("app-light-extend-theme");
           body.classList.add("app-dark-extend-theme");
         } else {
-          body.style.backgroundImage = `linear-gradient(135deg, rgba(220,220,220,0.3), rgba(53,53,53,0.3) 100%), url(${JSON.stringify(
-            url
-          )})`;
           body.classList.remove("app-dark-extend-theme");
           body.classList.add("app-light-extend-theme");
         }
       }
-    },
-    { immediate: true }
-  );
-
-  const setLight = () => {
-    theme.algorithm = antTheme.defaultAlgorithm;
-    document.body.classList.add("app-light-theme");
-    document.body.classList.remove("app-dark-theme");
+    }
   };
 
-  const setDark = () => {
-    theme.algorithm = antTheme.darkAlgorithm;
-    document.body.classList.add("app-dark-theme");
-    document.body.classList.remove("app-light-theme");
-  };
+  watch([backgroundImage, derivedAppearance], () => syncDomAndAntTheme(), { immediate: true });
 
   const resetTheme = () => (currentTheme.value = AppTheme.LIGHT);
 
@@ -115,12 +199,7 @@ export const useAppConfigStore = createGlobalState(() => {
     ) {
       resetTheme();
     }
-    const fn = {
-      [AppTheme.AUTO]: () => (isPreferredDark.value ? setDark() : setLight()),
-      [AppTheme.LIGHT]: () => setLight(),
-      [AppTheme.DARK]: () => setDark()
-    };
-    fn[currentTheme.value]?.();
+    syncDomAndAntTheme();
   };
 
   const initAppTheme = async () => {
@@ -130,6 +209,14 @@ export const useAppConfigStore = createGlobalState(() => {
     backgrounds.pBgUrl = frontendSettings?.theme?.pBgUrl ?? "";
     const pos = frontendSettings?.theme?.sidebarPosition;
     sidebarPosition.value = pos === "left" || pos === "right" ? pos : "right";
+    appearance.pageColor = normalizeHexColor(frontendSettings?.theme?.pageColor);
+    appearance.panelColor = normalizeHexColor(frontendSettings?.theme?.panelColor);
+    appearance.surfaceCover = clampSurfaceCover(
+      frontendSettings?.theme?.surfaceCover,
+      DEFAULT_SURFACE_COVER
+    );
+    appearance.glassBlur = clampGlassBlur(frontendSettings?.theme?.glassBlur, DEFAULT_GLASS_BLUR);
+    syncDomAndAntTheme();
   };
 
   const setTheme = (t: AppTheme) => {
@@ -174,6 +261,10 @@ export const useAppConfigStore = createGlobalState(() => {
     hasBgImage,
     sidebarPosition,
     useSidebarLayout,
+    appearance,
+    derivedAppearance,
+    previewAppearance,
+    resetAppearance,
     setLogoImage,
     changeLanguage,
     getCurrentLanguage,

@@ -88,39 +88,31 @@ const onAppDropdownClick = (item: SidebarAppDropdownEntry, info: { key: Key }) =
 .logo {
   display: block;
   text-align: center;
-  padding-top: 10px;
-  padding-bottom: 18px;
+  padding-top: 8px;
+  padding-bottom: 16px;
   img {
     height: 20px;
-    animation: MasterLogoWobble 10s ease infinite;
   }
-}
-
-.left-sidebar:hover {
-  width: 246px;
-  background-position-x: -20px;
 }
 
 .left-sidebar {
   display: flex;
   flex-direction: column;
-  flex: 0 0 240px;
+  flex: 0 0 244px;
   text-align: left;
-  border-right: 1px solid var(--color-gray-5);
-  background-image: url("@/assets/side.png");
-  padding: 20px 12px;
-  transition: all 0.3s ease;
-  background-position-x: -80px;
+  border-right: 1px solid var(--hairline);
+  background-color: var(--canvas-soft);
+  padding: 16px 10px;
 }
 
 .sidebar-menu {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  padding: 8px;
-  color: rgba(255, 255, 255, 0.85);
+  padding: 4px;
+  color: var(--text-muted);
   flex: 1;
-  gap: 8px;
+  gap: 4px;
   width: 100%;
   overflow-y: auto;
 }
@@ -129,20 +121,25 @@ const onAppDropdownClick = (item: SidebarAppDropdownEntry, info: { key: Key }) =
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 12px 32px 12px 20px;
-  color: inherit;
+  padding: 9px 12px;
+  color: var(--text-muted);
   text-decoration: none;
   cursor: pointer;
-  border-radius: 6px;
-  transition: all 0.4s ease;
+  border-radius: var(--control-radius);
+  transition:
+    background-color var(--motion-state),
+    color var(--motion-state);
   width: 100%;
 
   &:hover {
-    background-color: rgba(255, 255, 255, 0.178);
+    background-color: var(--ink-hover-5);
+    color: var(--ink);
   }
 
   &.sidebar-item-active {
-    background-color: rgba(255, 255, 255, 0.22);
+    background-color: var(--ink-active-8);
+    color: var(--ink);
+    font-weight: var(--wt-label);
   }
 
   .sidebar-item-icon {
@@ -160,37 +157,20 @@ const onAppDropdownClick = (item: SidebarAppDropdownEntry, info: { key: Key }) =
 
 .sidebar-divider {
   height: 1px;
-  background-color: rgba(255, 255, 255, 0.12);
-  margin: 12px 0;
+  background-color: var(--hairline);
+  margin: 10px 0;
   flex-shrink: 0;
   width: 100%;
 }
 
-/* Same semantic highlight as AppHeader */
-:deep(.nav-button-warning:hover) {
-  background-color: rgba(255, 193, 7, 0.2) !important;
-}
-
+:deep(.nav-button-warning:hover),
 :deep(.nav-button-success:hover) {
-  background-color: rgba(64, 156, 216, 0.15) !important;
+  background-color: var(--ink-hover-5) !important;
+  color: var(--ink) !important;
 }
 
 :deep(.nav-button-danger:hover) {
-  background-color: rgba(255, 25, 17, 0.25) !important;
-}
-
-@keyframes MasterLogoWobble {
-  62% {
-    transform: rotate(0deg);
-  }
-  75% {
-    transform: rotate(4deg);
-  }
-  88% {
-    transform: rotate(-4deg);
-  }
-  100% {
-    transform: rotate(0deg);
-  }
+  background-color: var(--danger-hover-bg) !important;
+  color: var(--danger) !important;
 }
 </style>

@@ -14,6 +14,13 @@ import {
 import { useAppConfigStore } from "@/stores/useAppConfigStore";
 import { useLayoutConfigStore } from "@/stores/useLayoutConfig";
 import { useLayoutContainerStore } from "@/stores/useLayoutContainerStore";
+import {
+  clampGlassBlur,
+  clampSurfaceCover,
+  DEFAULT_GLASS_BLUR,
+  DEFAULT_SURFACE_COVER,
+  normalizeHexColor
+} from "@/tools/appearanceColors";
 import { arrayFilter } from "@/tools/array";
 import { pickLocalizedNotes } from "@/tools/localizedNotes";
 import { reportErrorMsg } from "@/tools/validator";
@@ -46,7 +53,7 @@ defineProps<{
 const { execute, isReady } = settingInfo();
 const { execute: submitExecute, isLoading: submitIsLoading } = setSettingInfo();
 const { getSettingsConfig, setSettingsConfig } = useLayoutConfigStore();
-const { setLogoImage, setBackgroundImage } = useAppConfigStore();
+const { setLogoImage, setBackgroundImage, previewAppearance, resetAppearance } = useAppConfigStore();
 const { changeDesignMode, containerState } = useLayoutContainerStore();
 
 interface MySettings extends Settings {
@@ -88,6 +95,74 @@ const ssoSnapshot = ref({
 
 /** Current sidebar position choice; persisted in layout config theme. */
 const sidebarPosition = ref<"left" | "right">("left");
+
+const appearanceForm = ref({
+  pageColor: "",
+  panelColor: "",
+  surfaceCover: DEFAULT_SURFACE_COVER,
+  glassBlur: DEFAULT_GLASS_BLUR
+});
+
+const handlePreviewAppearance = () => {
+  previewAppearance?.({
+    pageColor: appearanceForm.value.pageColor,
+    panelColor: appearanceForm.value.panelColor,
+    surfaceCover: appearanceForm.value.surfaceCover,
+    glassBlur: appearanceForm.value.glassBlur
+  });
+};
+
+const handleColorPickerInput = (field: "pageColor" | "panelColor", event: Event) => {
+  const value = (event.target as HTMLInputElement)?.value ?? "";
+  appearanceForm.value[field] = normalizeHexColor(value);
+  handlePreviewAppearance();
+};
+
+const handleSaveAppearance = async () => {
+  Modal.confirm({
+    title: t("TXT_CODE_c0606ef4"),
+    content: t("TXT_CODE_cf95364f"),
+    async onOk() {
+      const cfg = await getSettingsConfig();
+      if (!cfg?.theme) {
+        return reportErrorMsg(t("TXT_CODE_b89780e2"));
+      }
+      cfg.theme.pageColor = normalizeHexColor(appearanceForm.value.pageColor);
+      cfg.theme.panelColor = normalizeHexColor(appearanceForm.value.panelColor);
+      cfg.theme.surfaceCover = clampSurfaceCover(
+        appearanceForm.value.surfaceCover,
+        DEFAULT_SURFACE_COVER
+      );
+      cfg.theme.glassBlur = clampGlassBlur(appearanceForm.value.glassBlur, DEFAULT_GLASS_BLUR);
+      await setSettingsConfig(cfg);
+    }
+  });
+};
+
+const handleResetAppearance = async () => {
+  Modal.confirm({
+    title: t("TXT_CODE_c0606ef4"),
+    content: t("TXT_CODE_cf95364f"),
+    async onOk() {
+      const cfg = await getSettingsConfig();
+      if (!cfg?.theme) {
+        return reportErrorMsg(t("TXT_CODE_b89780e2"));
+      }
+      appearanceForm.value = {
+        pageColor: "",
+        panelColor: "",
+        surfaceCover: DEFAULT_SURFACE_COVER,
+        glassBlur: DEFAULT_GLASS_BLUR
+      };
+      resetAppearance?.();
+      cfg.theme.pageColor = "";
+      cfg.theme.panelColor = "";
+      cfg.theme.surfaceCover = DEFAULT_SURFACE_COVER;
+      cfg.theme.glassBlur = DEFAULT_GLASS_BLUR;
+      await setSettingsConfig(cfg);
+    }
+  });
+};
 
 const submit = async (needReload: boolean = true) => {
   if (formData.value) {
@@ -506,6 +581,12 @@ onMounted(async () => {
   if (cfg?.theme?.sidebarPosition === "left" || cfg?.theme?.sidebarPosition === "right") {
     sidebarPosition.value = cfg.theme.sidebarPosition;
   }
+  appearanceForm.value = {
+    pageColor: normalizeHexColor(cfg?.theme?.pageColor),
+    panelColor: normalizeHexColor(cfg?.theme?.panelColor),
+    surfaceCover: clampSurfaceCover(cfg?.theme?.surfaceCover, DEFAULT_SURFACE_COVER),
+    glassBlur: clampGlassBlur(cfg?.theme?.glassBlur, DEFAULT_GLASS_BLUR)
+  };
   setTimeout(() => {
     if (router.currentRoute.value.query.tab === "pro") {
       leftMenusPanelRef.value?.setActiveKey("pro");
@@ -820,6 +901,96 @@ onUnmounted(() => {
                     <a-button danger @click="handleSaveBgUrl('', 'pBgUrl')">
                       {{ t("TXT_CODE_50d471b2") }}
                     </a-button>
+                  </a-form-item>
+
+                  <a-form-item class="appearance-custom-section">
+                    <a-typography-title :level="5">
+                      {{ t("TXT_CODE_SETTINGS_APPEARANCE_TITLE") }}
+                    </a-typography-title>
+                    <a-typography-paragraph>
+                      <a-typography-text type="secondary">
+                        {{ t("TXT_CODE_SETTINGS_APPEARANCE_DESC") }}
+                      </a-typography-text>
+                    </a-typography-paragraph>
+
+                    <div class="appearance-controls">
+                      <div class="appearance-control-row">
+                        <span class="appearance-control-label">
+                          {{ t("TXT_CODE_SETTINGS_APPEARANCE_PAGE_COLOR") }}
+                        </span>
+                        <div class="appearance-color-inputs">
+                          <input
+                            type="color"
+                            class="appearance-color-swatch"
+                            :value="appearanceForm.pageColor || '#ffffff'"
+                            @input="handleColorPickerInput('pageColor', $event)"
+                          />
+                          <a-input
+                            v-model:value="appearanceForm.pageColor"
+                            style="max-width: 160px"
+                            placeholder="#ffffff"
+                            @change="handlePreviewAppearance"
+                          />
+                        </div>
+                      </div>
+
+                      <div class="appearance-control-row">
+                        <span class="appearance-control-label">
+                          {{ t("TXT_CODE_SETTINGS_APPEARANCE_PANEL_COLOR") }}
+                        </span>
+                        <div class="appearance-color-inputs">
+                          <input
+                            type="color"
+                            class="appearance-color-swatch"
+                            :value="appearanceForm.panelColor || '#f3f3f3'"
+                            @input="handleColorPickerInput('panelColor', $event)"
+                          />
+                          <a-input
+                            v-model:value="appearanceForm.panelColor"
+                            style="max-width: 160px"
+                            placeholder="#f3f3f3"
+                            @change="handlePreviewAppearance"
+                          />
+                        </div>
+                      </div>
+
+                      <div class="appearance-control-row">
+                        <span class="appearance-control-label">
+                          {{ t("TXT_CODE_SETTINGS_APPEARANCE_SURFACE_COVER") }}:
+                          {{ appearanceForm.surfaceCover }}%
+                        </span>
+                        <a-slider
+                          v-model:value="appearanceForm.surfaceCover"
+                          :min="0"
+                          :max="100"
+                          style="max-width: 320px"
+                          @change="handlePreviewAppearance"
+                        />
+                      </div>
+
+                      <div class="appearance-control-row">
+                        <span class="appearance-control-label">
+                          {{ t("TXT_CODE_SETTINGS_APPEARANCE_GLASS_BLUR") }}:
+                          {{ appearanceForm.glassBlur }}px
+                        </span>
+                        <a-slider
+                          v-model:value="appearanceForm.glassBlur"
+                          :min="0"
+                          :max="32"
+                          style="max-width: 320px"
+                          @change="handlePreviewAppearance"
+                        />
+                      </div>
+                    </div>
+
+                    <div class="mt-16">
+                      <a-button type="primary" class="mr-6" @click="handleSaveAppearance">
+                        {{ t("TXT_CODE_abfe9512") }}
+                      </a-button>
+                      <a-button danger @click="handleResetAppearance">
+                        {{ t("TXT_CODE_50d471b2") }}
+                      </a-button>
+                    </div>
                   </a-form-item>
                 </a-form>
               </div>
@@ -1703,9 +1874,9 @@ div {
   margin-top: 12px;
   max-width: 640px;
   padding: 12px;
-  border-radius: 6px;
-  background: var(--color-gray-2);
-  border: 1px solid var(--color-gray-4);
+  border-radius: var(--radius-sm);
+  background: var(--block-soft);
+  border: 1px solid var(--hairline-soft);
 }
 
 .update-notes-title {
@@ -1716,5 +1887,50 @@ div {
 .update-notes-body {
   white-space: pre-wrap;
   word-break: break-word;
+}
+
+.appearance-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 420px;
+}
+
+.appearance-control-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.appearance-control-label {
+  font-size: 13px;
+  font-weight: var(--wt-label);
+  color: var(--ink);
+}
+
+.appearance-color-inputs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.appearance-color-swatch {
+  width: 32px;
+  height: 32px;
+  padding: 2px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--hairline);
+  background-color: var(--field);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.appearance-color-swatch::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.appearance-color-swatch::-webkit-color-swatch {
+  border: none;
+  border-radius: var(--radius-pill);
 }
 </style>

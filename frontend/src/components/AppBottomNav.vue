@@ -73,8 +73,7 @@ const handleMenuItemClick = (item: HeaderMenuItem) => {
   position: fixed;
   inset: 0;
   z-index: 1001;
-  background: rgba(0, 0, 0, 0.28);
-  backdrop-filter: blur(2px);
+  background: var(--scrim);
 }
 
 .fab-container {
@@ -99,16 +98,13 @@ const handleMenuItemClick = (item: HeaderMenuItem) => {
   flex-wrap: wrap;
   flex-direction: row;
   justify-content: start;
-  // align-items: center;
   gap: 6px;
   padding: 10px;
   max-width: 196px;
-  border-radius: 18px;
-  background: var(--bottom-nav-background-color);
-  backdrop-filter: blur(12px);
-  box-shadow:
-    0 8px 32px var(--card-shadow-extend-color),
-    0 2px 8px var(--card-shadow-color);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--hairline);
+  background: var(--canvas-soft);
+  box-shadow: var(--shadow-modal);
   transform-origin: bottom right;
 }
 
@@ -130,32 +126,33 @@ const handleMenuItemClick = (item: HeaderMenuItem) => {
   justify-content: center;
   width: 52px;
   height: 52px;
-  border-radius: 16px;
-  transition: all 0.2s ease;
+  border-radius: var(--control-radius);
+  transition:
+    background-color var(--motion-state),
+    color var(--motion-state);
 
   .fab-menu-icon {
     font-size: 20px;
-    color: var(--color-gray-7);
-    transition: all 0.2s ease;
+    color: var(--text-muted);
+    transition: color var(--motion-state);
   }
 }
 
 .fab-menu-item--active .fab-menu-icon-wrap {
-  background: var(--bottom-nav-background-color-hover);
+  background: var(--ink-active-8);
 
   .fab-menu-icon {
-    font-size: 22px;
-    color: var(--color-gray-13);
+    font-size: 20px;
+    color: var(--ink);
   }
 }
 
 .fab-menu-item:not(.fab-menu-item--active):hover .fab-menu-icon-wrap {
-  background: var(--bottom-nav-background-color-hover);
-  opacity: 0.7;
-}
+  background: var(--ink-hover-5);
 
-.fab-menu-item:active .fab-menu-icon-wrap {
-  transform: scale(0.88);
+  .fab-menu-icon {
+    color: var(--ink);
+  }
 }
 
 // ---- Floating Ball ----
@@ -163,85 +160,57 @@ const handleMenuItemClick = (item: HeaderMenuItem) => {
 .fab-ball {
   width: 56px;
   height: 70px;
-  border-radius: 8px;
-  border: none;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--hairline);
   cursor: pointer;
   outline: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--bottom-nav-background-color);
-  backdrop-filter: blur(12px);
-  box-shadow:
-    0 8px 24px var(--card-shadow-extend-color),
-    0 2px 8px var(--card-shadow-color);
-  transition:
-    transform 0.22s ease,
-    box-shadow 0.22s ease;
+  background: var(--canvas-soft);
+  box-shadow: var(--shadow-modal);
+  transition: background-color var(--motion-state);
   -webkit-tap-highlight-color: transparent;
 }
 
 .fab-ball:hover {
-  transform: scale(1.08);
-  box-shadow:
-    0 12px 32px var(--card-shadow-extend-color),
-    0 4px 12px var(--card-shadow-color);
-}
-
-.fab-ball:active {
-  transform: scale(0.92);
-}
-
-.fab-ball--expanded {
-  box-shadow:
-    0 12px 32px var(--card-shadow-extend-color),
-    0 4px 12px var(--card-shadow-color);
+  background: var(--field);
 }
 
 .fab-ball-icon {
   font-size: 20px;
-  color: var(--color-gray-10);
+  color: var(--ink);
 }
 
 // ---- Transitions ----
 
 .fab-backdrop-enter-active,
 .fab-backdrop-leave-active {
-  transition: opacity 0.25s ease;
+  transition: opacity var(--motion-presence);
 }
 .fab-backdrop-enter-from,
 .fab-backdrop-leave-to {
   opacity: 0;
 }
 
-.fab-panel-enter-active {
-  transition:
-    opacity 0.22s ease,
-    transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
+.fab-panel-enter-active,
 .fab-panel-leave-active {
   transition:
-    opacity 0.18s ease,
-    transform 0.18s ease;
+    opacity var(--motion-presence),
+    transform var(--motion-presence);
 }
 .fab-panel-enter-from,
 .fab-panel-leave-to {
   opacity: 0;
-  transform: scale(0.8) translateY(12px);
+  transform: translateY(3px) scale(0.98);
 }
 
 .fab-icon-enter-active,
 .fab-icon-leave-active {
-  transition:
-    opacity 0.15s ease,
-    transform 0.15s ease;
+  transition: opacity var(--motion-state);
 }
-.fab-icon-enter-from {
-  opacity: 0;
-  transform: rotate(-90deg) scale(0.6);
-}
+.fab-icon-enter-from,
 .fab-icon-leave-to {
   opacity: 0;
-  transform: rotate(90deg) scale(0.6);
 }
 </style>

@@ -314,10 +314,13 @@ onMounted(async () => {
 }
 .login-panel {
   margin: 0 auto;
-  transition: all 0.4s;
+  transition:
+    opacity var(--motion-presence),
+    transform var(--motion-presence);
   width: 100%;
-  // backdrop-filter: saturate(120%) blur(12px);
-  background-color: var(--login-panel-bg);
+  background-color: var(--canvas-soft);
+  border: 1px solid var(--hairline-soft);
+  border-radius: var(--radius-md);
 
   .login-panel-body {
     padding: 28px 24px;
@@ -326,19 +329,24 @@ onMounted(async () => {
 }
 
 .mcsmanager-link {
-  font-size: var(--font-body);
+  font-size: 12px;
   text-align: right;
-  color: var(--color-gray-7);
+  color: var(--text-muted);
   a {
-    color: var(--color-gray-7) !important;
+    color: var(--text-muted) !important;
     text-decoration: underline;
+    transition: color var(--motion-state);
+
+    &:hover {
+      color: var(--ink) !important;
+    }
   }
 }
 .logging-icon {
-  animation: opacityAnimation 0.4s;
+  animation: opacityAnimation 140ms ease-out;
 }
 .login-success-icon {
-  animation: scaleAnimation 0.4s;
+  animation: scaleAnimation 140ms ease-out;
 }
 
 @keyframes opacityAnimation {
@@ -352,150 +360,23 @@ onMounted(async () => {
 
 @keyframes scaleAnimation {
   0% {
-    transform: scale(0);
+    opacity: 0;
+    transform: scale(0.96);
   }
   100% {
+    opacity: 1;
     transform: scale(1);
-  }
-}
-
-@keyframes moveAnimation {
-  0% {
-    transform: translate(0, 0);
-  }
-  25% {
-    transform: translate(0, 8px);
-  }
-  50% {
-    transform: translate(8px, 8px);
-  }
-  75% {
-    transform: translate(8px, 0);
-  }
-  100% {
-    transform: translate(0, 0);
-  }
-}
-
-@keyframes moveAnimation2 {
-  0% {
-    transform: translate(0, 0);
-  }
-  25% {
-    transform: translate(0, 2px);
-  }
-  50% {
-    transform: translate(2px, 2px);
-  }
-  75% {
-    transform: translate(2px, 0);
-  }
-  100% {
-    transform: translate(0, 0);
   }
 }
 
 .glitch-wrapper {
   position: relative;
-  overflow: hidden;
 }
 
 .glitch {
   position: relative;
-  font-weight: 600;
-  animation: glitch-trigger 4s infinite;
-
-  &::before,
-  &::after {
-    content: attr(data-text);
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: transparent;
-    overflow: hidden;
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  &::before {
-    color: #ff0040;
-    animation: glitch-anim-1 4s infinite;
-  }
-
-  &::after {
-    color: #00ffff;
-    animation: glitch-anim-2 4s infinite;
-  }
-}
-
-@keyframes glitch-trigger {
-  0%,
-  96% {
-    transform: translate(0);
-  }
-  97%,
-  100% {
-    transform: translate(-1px, 1px);
-  }
-}
-
-@keyframes glitch-anim-1 {
-  0%,
-  96% {
-    transform: translate(0);
-    opacity: 0;
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-  }
-  97% {
-    transform: translate(-2px, -2px);
-    opacity: 0.7;
-    clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
-  }
-  98% {
-    transform: translate(2px, 1px);
-    opacity: 0.8;
-    clip-path: polygon(0 35%, 100% 35%, 100% 70%, 0 70%);
-  }
-  99% {
-    transform: translate(-1px, 2px);
-    opacity: 0.9;
-    clip-path: polygon(0 70%, 100% 70%, 100% 100%, 0 100%);
-  }
-  100% {
-    transform: translate(0);
-    opacity: 0;
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-  }
-}
-
-@keyframes glitch-anim-2 {
-  0%,
-  96% {
-    transform: translate(0);
-    opacity: 0;
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-  }
-  97% {
-    transform: translate(2px, 1px);
-    opacity: 0.6;
-    clip-path: polygon(0 0, 100% 0, 100% 25%, 0 25%);
-  }
-  98% {
-    transform: translate(-2px, -1px);
-    opacity: 0.7;
-    clip-path: polygon(0 25%, 100% 25%, 100% 75%, 0 75%);
-  }
-  99% {
-    transform: translate(1px, -2px);
-    opacity: 0.8;
-    clip-path: polygon(0 75%, 100% 75%, 100% 100%, 0 100%);
-  }
-  100% {
-    transform: translate(0);
-    opacity: 0;
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-  }
+  font-weight: var(--wt-display);
+  letter-spacing: -0.02em;
+  color: var(--ink);
 }
 </style>

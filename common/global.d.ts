@@ -247,6 +247,14 @@ declare global {
       pBgUrl?: string;
       /** Main app navigation: "left" = sidebar, "right" = top header only */
       sidebarPosition?: "left" | "right";
+      /** Custom page canvas hex color (#rrggbb) or empty for default */
+      pageColor?: string;
+      /** Custom panel surface hex color (#rrggbb) or empty for default */
+      panelColor?: string;
+      /** Glass fill coverage percentage (0-100, default 40) */
+      surfaceCover?: number;
+      /** Glass backdrop blur in px (0-32, default 10) */
+      glassBlur?: number;
     };
   }
 

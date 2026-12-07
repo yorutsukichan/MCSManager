@@ -76,4 +76,40 @@ describe("frontend appearance persistence", () => {
     GlobalVariable.set("versionChange", true);
     expect(JSON.parse(getFrontendLayoutConfig())).toEqual(layout);
   });
+
+  it("includes default DESIGN.md appearance values in new layouts", () => {
+    const layout = JSON.parse(getFrontendLayoutConfig()) as IPageLayoutConfig[];
+    expect(layout.find((page) => page.page === "__settings__")?.theme).toMatchObject({
+      pageColor: "",
+      panelColor: "",
+      surfaceCover: 40,
+      glassBlur: 10
+    });
+  });
+
+  it("sanitizes invalid custom appearance colors and clamps numeric bounds on save", () => {
+    const layout = [
+      {
+        page: "__settings__",
+        items: [],
+        theme: {
+          pageTitle: "Custom",
+          logoImage: "",
+          backgroundImage: "",
+          pageColor: "url(javascript:alert(1))",
+          panelColor: " #F3F3F3 ",
+          surfaceCover: 180,
+          glassBlur: -5
+        }
+      }
+    ] as IPageLayoutConfig[];
+    setFrontendLayoutConfig(layout);
+    const saved = JSON.parse(getFrontendLayoutConfig()) as IPageLayoutConfig[];
+    expect(saved[0].theme).toMatchObject({
+      pageColor: "",
+      panelColor: "#f3f3f3",
+      surfaceCover: 100,
+      glassBlur: 0
+    });
+  });
 });

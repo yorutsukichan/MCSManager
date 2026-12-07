@@ -52,25 +52,26 @@ const { containerState } = useLayoutContainerStore();
 }
 
 .card-panel {
-  border: 1px solid var(--card-border-color);
-  background-color: var(--background-color-white);
+  border: 1px solid var(--hairline-soft);
+  border-radius: var(--radius-md);
+  background-color: var(--canvas-soft);
   display: flex;
   flex-direction: column;
   position: relative;
 
   .card-panel-title {
-    font-weight: 600;
-    color: var(--text-color);
+    font-weight: var(--wt-display);
+    color: var(--ink);
 
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-top: -4px; // For Ant-Design Font
-    margin-bottom: 8px;
+    margin-top: -2px;
+    margin-bottom: 10px;
   }
   .card-panel-content {
     flex-grow: 1;
-    color: var(--text-color);
+    color: var(--ink);
     position: relative;
   }
 }

@@ -36,8 +36,41 @@ export function getFrontendLayoutConfig(): string {
   }
 }
 
+const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
+
+function sanitizeAppearanceTheme(theme?: IPageLayoutConfig["theme"]) {
+  if (!theme) return theme;
+  const sanitized = { ...theme };
+  if (sanitized.pageColor !== undefined) {
+    sanitized.pageColor =
+      typeof sanitized.pageColor === "string" && HEX_COLOR_RE.test(sanitized.pageColor.trim())
+        ? sanitized.pageColor.trim().toLowerCase()
+        : "";
+  }
+  if (sanitized.panelColor !== undefined) {
+    sanitized.panelColor =
+      typeof sanitized.panelColor === "string" && HEX_COLOR_RE.test(sanitized.panelColor.trim())
+        ? sanitized.panelColor.trim().toLowerCase()
+        : "";
+  }
+  if (sanitized.surfaceCover !== undefined) {
+    const n = Number(sanitized.surfaceCover);
+    sanitized.surfaceCover = Number.isFinite(n) ? Math.min(100, Math.max(0, Math.round(n))) : 40;
+  }
+  if (sanitized.glassBlur !== undefined) {
+    const n = Number(sanitized.glassBlur);
+    sanitized.glassBlur = Number.isFinite(n) ? Math.min(32, Math.max(0, Math.round(n))) : 10;
+  }
+  return sanitized;
+}
+
 export function setFrontendLayoutConfig(config: IPageLayoutConfig[]) {
-  storage.writeFile(LAYOUT_CONFIG_NAME, JSON.stringify(config, null, 2));
+  const sanitizedConfig = Array.isArray(config)
+    ? config.map((page) =>
+        page?.theme ? { ...page, theme: sanitizeAppearanceTheme(page.theme) } : page
+      )
+    : config;
+  storage.writeFile(LAYOUT_CONFIG_NAME, JSON.stringify(sanitizedConfig, null, 2));
 }
 
 export function resetFrontendLayoutConfig() {
@@ -69,7 +102,11 @@ function getDefaultFrontendLayoutConfig(): IPageLayoutConfig[] {
         logoImage: "",
         backgroundImage: "",
         pBgUrl: "",
-        sidebarPosition: "right"
+        sidebarPosition: "right",
+        pageColor: "",
+        panelColor: "",
+        surfaceCover: 40,
+        glassBlur: 10
       }
     },
     {
